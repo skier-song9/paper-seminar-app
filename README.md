@@ -14,7 +14,7 @@ Agent Skills format (`SKILL.md`), so a single source tree under
 | --- | --- |
 | `paper-seminar` | Takes a paper PDF or arXiv URL, builds `seminars/<short-title>/` with `paper.pdf`, `seminar.md` (Korean), and extracted `figures/`. Offers an optional Notion export at the end. |
 | `paper-qa` | Evidence-grounded follow-up Q&A over an existing seminar folder. Every answer cites evidence saved under `QA/`, and finished Q&A is folded back into `seminar.md`. |
-| `deck-template` | Registers `.pptx` files as named presentation styles (kept local; none ship with the repo) and builds a seminar slide deck plus presenter `script.md` on a registered style with python-pptx. |
+| `deck-template` | Registers a `.pptx` as a named presentation style and builds a seminar slide deck plus presenter `script.md` on it with python-pptx. Registered templates stay local (git-ignored). |
 
 `paper-seminar` hands off to `paper-qa` for the Q&A phase, so install both.
 
@@ -63,43 +63,6 @@ Then ask follow-up questions with the `paper-qa` skill. When Q&A ends, the
 skill asks whether to export the result to Notion; if you accept, it asks for
 the Notion page URL to export into.
 
-### Slide decks (`deck-template`)
-
-The `deck-template` skill turns a seminar folder into a slide deck on a
-presentation style you registered beforehand. No style ships with this repo,
-so register one first:
-
-```bash
-python3 .codex/skills/deck-template/scripts/register_template.py register <name> <file.pptx> --notes "one line"
-python3 .codex/skills/deck-template/scripts/register_template.py list
-python3 .codex/skills/deck-template/scripts/register_template.py show <name>
-```
-
-`register` copies the file to `references/templates/<name>/template.pptx`,
-writes `layouts.md` (slide size, masters, layout names) and a `style.md` stub
-to fill in (fonts, colors, header/footer, usable body area), and lists the
-style in `references/registry.json`. A style can also carry a `pptlib.py`
-helper module and an `example_build_deck.py` that deck scripts start from.
-
-Then ask for a deck ("<name> 양식으로 발표 자료 만들어줘"). The skill writes
-`build/build_deck.py`, builds `<short-title>-seminar.pptx`, checks the render,
-and writes the presenter script `script.md`, all in the seminar folder:
-
-```text
-seminars/<short-title>/
-├── build/
-│   ├── pptlib.py
-│   └── build_deck.py
-├── <short-title>-seminar.pptx
-└── script.md
-```
-
-**Registered templates are private.** `references/templates/` and
-`references/registry.json` are git-ignored, because template files are often
-an organization's own design and are not ours to publish. They stay on the
-machine where they were registered; to use a style on another machine, copy
-its folder there or register the `.pptx` again.
-
 ## Dependencies
 
 Both are optional; the skills degrade gracefully without them.
@@ -108,10 +71,6 @@ Both are optional; the skills degrade gracefully without them.
   figure extraction falls back to the harness's PDF preview.
 - **pypdf** — folder-name guessing from PDF metadata. Without it, pass
   `--title` to the workspace script (the skill does this automatically).
-- **python-pptx + lxml** — deck building and template layout listing
-  (`uv run --with python-pptx --with lxml python ...` works without installing).
-- **LibreOffice (`soffice`)** — render check of built decks. Without it the
-  deck is still built but not visually verified.
 
 ## Development
 
@@ -128,16 +87,8 @@ Repo layout:
 │   ├── agents/openai.yaml   # Codex-only UI metadata; Claude ignores it
 │   ├── references/          # templates, style guide, Notion export procedure
 │   └── scripts/prepare_paper_workspace.py
-├── paper-qa/
-│   ├── SKILL.md
-│   └── agents/openai.yaml
-└── deck-template/
+└── paper-qa/
     ├── SKILL.md
-    ├── agents/openai.yaml
-    ├── scripts/register_template.py      # register | list | show
-    └── references/
-        ├── deck-workflow.md              # how to build a deck + script on a style
-        ├── registry.json                 # name -> template file (git-ignored, created on first register)
-        └── templates/<name>/             # template.pptx, style.md, layouts.md, pptlib.py, ... (git-ignored)
-tests/                       # unittest suite for the workspace and template scripts
+    └── agents/openai.yaml
+tests/                       # unittest suite for the workspace script
 ```
