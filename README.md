@@ -14,6 +14,7 @@ Agent Skills format (`SKILL.md`), so a single source tree under
 | --- | --- |
 | `paper-seminar` | Takes a paper PDF or arXiv URL, builds `seminars/<short-title>/` with `paper.pdf`, `seminar.md` (Korean), and extracted `figures/`. Offers an optional Notion export at the end. |
 | `paper-qa` | Evidence-grounded follow-up Q&A over an existing seminar folder. Every answer cites evidence saved under `QA/`, and finished Q&A is folded back into `seminar.md`. |
+| `deck-template` | Registers a `.pptx` as a named presentation style and builds a seminar slide deck plus presenter `script.md` on it with python-pptx. Registered templates stay local (git-ignored). |
 
 `paper-seminar` hands off to `paper-qa` for the Q&A phase, so install both.
 

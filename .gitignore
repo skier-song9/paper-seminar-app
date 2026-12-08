@@ -3,3 +3,6 @@ seminars/
 .superpowers/
 __pycache__/
 *.pyc
+# deck-template: registered templates and their registry stay local (not published)
+.codex/skills/deck-template/references/templates/
+.codex/skills/deck-template/references/registry.json

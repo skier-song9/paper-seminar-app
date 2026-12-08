@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deck Template"
+  short_description: "Register PPT styles and build seminar decks with them"
+  default_prompt: "Use $deck-template to register this .pptx as a named style or to build a seminar deck and presenter script with a registered style."
